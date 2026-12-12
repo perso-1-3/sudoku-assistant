@@ -1,0 +1,7 @@
+{
+  "appId": "com.hunt9i.sudokuhelper",
+  "appName": "sudoku-assistant",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#f4f5f9" }
+}

@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sudoku Helper">
+<meta name="apple-mobile-web-app-title" content="sudoku-assistant">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#f4f5f9">
-<title>Sudoku Helper</title>
+<meta name="author" content="hunt_9i">
+<title>sudoku-assistant by hunt_9i</title>
 <style>
 :root{
   --bg:#f4f5f9;--ink:#161b2b;--mut:#6c7489;--line:#cdd2e0;--cell:#fff;
@@ -34,6 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{font-size:13px;color:var(--mut);margin:7px 2px 6px;min-height:18px}
 .legend{display:flex;gap:6px;font-size:12px;font-weight:700;margin:0 0 8px}
 .legend span{padding:2px 8px;border-radius:99px;border:1.5px solid}
+.legend em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--mut);align-self:center}
 .legend .r{color:var(--rowc);background:var(--rowbg);border-color:var(--rowc)}
 .legend .c{color:var(--colc);background:var(--colbg);border-color:var(--colc)}
 .legend .b{color:var(--blkc);background:var(--blkbg);border-color:var(--blkc)}
@@ -60,26 +62,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sub{font-size:12px;color:var(--mut);margin:10px 2px 4px}
 .blocks{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
 .bw i{display:block;text-align:center;font-style:normal;font-size:11px;font-weight:700;color:var(--blkc);margin-bottom:2px}
-.info{height:52px;overflow:hidden;margin:6px 2px 4px;font-size:14px;line-height:1.35}
+.info{height:46px;overflow:hidden;margin:6px 2px 4px;font-size:14px;line-height:1.35}
 .info b{font-weight:800}
-.panel{flex:none;background:var(--bg);border-top:1.5px solid var(--line);
-  padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
-.panel.joy{flex-direction:row;align-items:center}
-.panel.pad{flex-direction:column}
-.joy-wrap{display:flex;justify-content:center;flex:0 0 auto}
-.pad-wrap{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
-.pad-wrap button{height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);font-size:20px;font-weight:700}
+.panel{flex:none;background:var(--bg);border-top:1.5px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.ctl{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px}
+.side{display:flex;flex-direction:column;align-items:center;gap:2px}
+.side em{font-style:normal;font-size:11px;font-weight:700;color:var(--mut)}
+.pad-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:120px;height:120px}
+.pad-wrap button{border:1.5px solid var(--line);border-radius:10px;background:var(--cell);font-size:22px;font-weight:800;touch-action:none}
 .pad-wrap button:active{background:var(--ink);color:var(--bg)}
-.panel.joy .pad-wrap,.panel.pad .joy-wrap{display:none}
-#joy{position:relative;width:144px;height:144px;border-radius:50%;border:2px solid var(--ink);background:var(--cell);touch-action:none;user-select:none;-webkit-user-select:none}
-#joy .g{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;font-weight:800;font-size:15px;color:var(--mut)}
-#joy .g span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
-#joy .g span.hot{background:var(--solved);color:#fff}
-#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
-  background:var(--ink);opacity:.82;box-shadow:0 2px 8px #0004;pointer-events:none;transition:transform .08s}
-.acts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.panel.pad .acts{grid-template-columns:repeat(4,1fr)}
-.acts button{padding:11px 4px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-size:13px;font-weight:700}
+.pad-wrap button.rough{background:var(--rowc);color:#fff;border-color:var(--rowc)}
+.panel.joy #padWrap,.panel.pad #joy{display:none}
+.jy{position:relative;width:120px;height:120px;border-radius:50%;border:2px solid var(--ink);background:var(--cell);touch-action:none;user-select:none;-webkit-user-select:none}
+.jy .g{position:absolute;inset:6px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;font-weight:800;font-size:14px;color:var(--mut)}
+.jy .g span{width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.jy .g span.hot{background:var(--solved);color:#fff}
+.jk{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:var(--ink);opacity:.82;box-shadow:0 2px 8px #0004;pointer-events:none;transition:transform .08s}
+.jy.rough{border-color:var(--rowc)}.jy.rough .jk{background:var(--rowc)}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 6px}
+.acts button{padding:9px 2px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-size:12.5px;font-weight:700}
+.acts button.on{background:var(--rowc);color:#fff;border-color:var(--rowc)}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;place-items:center;font-size:calc(var(--c)*.27);line-height:1;font-weight:700;color:var(--mut)}
+.nt i{font-style:normal}.nt i.x{opacity:.25;text-decoration:line-through}
 .acts .danger{color:var(--bad)}
 button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
 .stage{position:relative;flex:1;min-height:180px;overflow:hidden;touch-action:none;border-radius:12px;border:1.5px dashed var(--line)}
@@ -108,7 +112,7 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
   </div>
   <label class="dimrow">Dim others<input type="range" id="dim" min="0" max="90" step="5"><b id="dimv"></b></label>
   <div class="hint" id="hint"></div>
-  <div class="legend"><span class="r">Row</span><span class="c">Column</span><span class="b">3×3 block</span></div>
+  <div class="legend"><span class="r">Row</span><span class="c">Column</span><span class="b">3×3 block</span><em>Developer: hunt_9i</em></div>
 
   <div class="stage" id="stage">
     <div id="world">
@@ -123,18 +127,12 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
   <div class="info" id="info"></div>
 
   <div class="panel joy" id="panel">
-    <div class="joy-wrap">
-      <div id="joy">
-        <div class="g"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
-        <div id="knob"></div>
-      </div>
-    </div>
-    <div class="pad-wrap" id="padWrap"></div>
     <div class="acts">
-      <button id="bUndo">Undo</button>
-      <button id="bErase">Erase</button>
-      <button id="bClear">Clear solved</button>
-      <button id="bReset" class="danger">Reset all</button>
+      <button id="bUndo">Undo</button><button id="bErase">Erase</button><button id="bRough">Rough</button><button id="bClear">Clear</button><button id="bReset" class="danger">Reset</button>
+    </div>
+    <div class="ctl">
+      <div class="side"><div id="mjoy" class="jy"><div class="g"><span>↖</span><span>↑</span><span>↗</span><span>←</span><span>•</span><span>→</span><span>↙</span><span>↓</span><span>↘</span></div><div id="mknob" class="jk"></div></div><em>Move</em></div>
+      <div class="side"><div id="joy" class="jy"><div class="g"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div id="knob" class="jk"></div></div><div class="pad-wrap" id="padWrap"></div><em>Number</em></div>
     </div>
   </div>
 </div>
@@ -143,9 +141,10 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
 (()=>{
 const $=s=>document.querySelector(s);
 const KEY='sudokuHelper1';
-let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy',dim:.55};
+let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy',dim:.55,n:Array(81).fill(0)};
 let hist=[],sel=-1,note='';
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v&&j.v.length===81)S=Object.assign(S,j)}catch(e){}
+if(!S.n||S.n.length!==81)S.n=Array(81).fill(0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const R=i=>Math.floor(i/9),C=i=>i%9,B=i=>Math.floor(R(i)/3)*3+Math.floor(C(i)/3);
 const T=n=>n+Math.floor(n/3)+1, RT=n=>n+Math.floor(n/3)+2;
@@ -164,55 +163,98 @@ for(let r=0;r<9;r++){const h=mini('row');h.style.gridColumn=13;h.style.gridRow=R
 for(let b=0;b<9;b++){const w=document.createElement('div');w.className='bw';
   const l=document.createElement('i');l.textContent=b+1;const h=mini('blk');w.append(l,h);$('#blocks').appendChild(w);blkH.push(h)}
 const padWrap=$('#padWrap');
-for(let d=1;d<=9;d++){const b=document.createElement('button');b.textContent=d;b.onclick=()=>enter(d);padWrap.appendChild(b)}
+for(let d=1;d<=9;d++){const b=document.createElement('button');b.textContent=d;padWrap.appendChild(b);
+  let t=null,fired=false;const stop=()=>{clearTimeout(t);b.classList.remove('rough')};
+  b.addEventListener('pointerdown',()=>{fired=false;clearTimeout(t);t=setTimeout(()=>{fired=true;b.classList.add('rough');buzz();rough(d)},2000)});
+  b.addEventListener('pointerup',()=>{stop();if(!fired)taps('p'+d,d,1)});
+  b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop)}
 
 /* ---------- actions ---------- */
-const snap=()=>{hist.push(JSON.stringify([S.v,S.g]));if(hist.length>150)hist.shift()};
-function enter(d){
-  if(sel<0){flash('Tap a cell first.');return}
-  if(S.mode==='solve'&&S.g[sel]){flash('That is a given number. Switch to “Input given numbers” to change it.');return}
-  if(S.v[sel]===d&&S.g[sel]===(S.mode==='given'))return;
-  snap();S.v[sel]=d;S.g[sel]=S.mode==='given';save();note='';
-  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
-  render();
-}
-function erase(){
-  if(sel<0||!S.v[sel])return;
-  if(S.mode==='solve'&&S.g[sel]){flash('That is a given number. Switch to “Input given numbers” to erase it.');return}
-  snap();S.v[sel]=0;S.g[sel]=false;save();render();
-}
+let roughOn=false;
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify([S.v,S.g,S.n]));if(hist.length>150)hist.shift()};
+const restore=p=>{const a=JSON.parse(p);S.v=a[0];S.g=a[1];S.n=a[2]||Array(81).fill(0)};
+const LOCK='That is a given number. Switch to “Input given numbers” to change it.';
 function flash(m){note=m;render();setTimeout(()=>{if(note===m){note='';render()}},2600)}
-$('#bUndo').onclick=()=>{const p=hist.pop();if(!p)return;[S.v,S.g]=JSON.parse(p);save();render()};
+function enter(d){
+  if(sel<0){flash('Tap a cell first.');return false}
+  if(S.mode==='solve'&&S.g[sel]){flash(LOCK);return false}
+  if(S.v[sel]===d&&S.g[sel]===(S.mode==='given'))return false;
+  snap();S.v[sel]=d;S.g[sel]=S.mode==='given';S.n[sel]=0;save();note='';buzz();render();return true}
+function rough(d){
+  if(sel<0){flash('Tap a cell first.');return}
+  if(S.mode==='given'){flash('Rough notes are for solving. Switch to “Solving”.');return}
+  if(S.v[sel]){flash('Erase this cell first to add rough notes.');return}
+  snap();S.n[sel]^=1<<(d-1);save();note='';buzz();render()}
+function erase(){
+  if(sel<0||(!S.v[sel]&&!S.n[sel]))return;
+  if(S.mode==='solve'&&S.g[sel]){flash(LOCK);return}
+  snap();S.v[sel]=0;S.g[sel]=false;S.n[sel]=0;save();render()}
+let tp={k:'',n:0,t:0,s:-1,ch:false};
+function taps(k,d,need){
+  const now=Date.now();
+  if(tp.k===k&&tp.s===sel&&now-tp.t<450)tp.n++;else tp={k,n:1,t:0,s:sel,ch:false};
+  tp.t=now;
+  if(roughOn){if(need===1||tp.n===need)rough(d);return}
+  if(tp.n===need)tp.ch=enter(d);
+  else if(tp.n===3){if(tp.ch){const p=hist.pop();if(p)restore(p)}tp.n=0;rough(d)}
+}
+$('#bUndo').onclick=()=>{const p=hist.pop();if(!p)return;restore(p);save();render()};
 $('#bErase').onclick=erase;
-$('#bClear').onclick=()=>{if(!S.v.some((x,i)=>x&&!S.g[i]))return;if(!confirm('Remove all numbers you entered while solving? Given numbers stay.'))return;
-  snap();S.v=S.v.map((x,i)=>S.g[i]?x:0);save();render()};
+$('#bRough').onclick=()=>{roughOn=!roughOn;render()};
+$('#bClear').onclick=()=>{if(!S.v.some((x,i)=>x&&!S.g[i])&&!S.n.some(x=>x))return;if(!confirm('Remove everything you entered while solving (numbers and rough notes)? Given numbers stay.'))return;
+  snap();S.v=S.v.map((x,i)=>S.g[i]?x:0);S.n=Array(81).fill(0);save();render()};
 $('#bReset').onclick=()=>{if(!confirm('Clear the whole puzzle, including given numbers?'))return;
-  snap();S.v=Array(81).fill(0);S.g=Array(81).fill(false);sel=-1;S.mode='given';save();render()};
+  snap();S.v=Array(81).fill(0);S.g=Array(81).fill(false);S.n=Array(81).fill(0);sel=-1;S.mode='given';save();render()};
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
 document.querySelectorAll('#inSeg button').forEach(b=>b.onclick=()=>{S.inp=b.dataset.i;save();render()});
 document.addEventListener('keydown',e=>{
-  if(/^[1-9]$/.test(e.key))enter(+e.key);
+  if(/^[1-9]$/.test(e.key))roughOn?rough(+e.key):enter(+e.key);
   else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')erase();
+  else if(e.key==='n'){roughOn=!roughOn;render()}
   else if(e.key.startsWith('Arrow')&&sel>=0){e.preventDefault();
     const r=R(sel),c=C(sel);const nr=r+(e.key==='ArrowDown')-(e.key==='ArrowUp'),nc=c+(e.key==='ArrowRight')-(e.key==='ArrowLeft');
-    if(nr>=0&&nr<9&&nc>=0&&nc<9){sel=nr*9+nc;render()}}});
+    if(nr>=0&&nr<9&&nc>=0&&nc<9){sel=nr*9+nc;render();showSel()}}});
 
-/* ---------- joystick ---------- */
+/* ---------- number joystick (right): flick = number, double-tap = 5, hold 2s = rough, 3 taps = rough ---------- */
+const MAXT=36,TH=16,MAP=[6,9,8,7,4,1,2,3];
+const ang=(dx,dy)=>(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
 const joy=$('#joy'),knob=$('#knob'),guide=[...joy.querySelectorAll('.g span')];
-let jc=null,lastTap=0,cur=0;
-const MAXT=38,TH=18,MAP=[6,9,8,7,4,1,2,3];   // right, down-right, down, down-left, left, up-left, up, up-right
-const dirOf=(dx,dy)=>MAP[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
+let jc=null,cur=0,jt=null,held=false;
 function mv(e){let dx=e.clientX-jc.x,dy=e.clientY-jc.y;const d=Math.hypot(dx,dy);
-  cur=d>TH?dirOf(dx,dy):0;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
+  cur=d>TH?MAP[ang(dx,dy)]:0;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
   knob.style.transform='translate('+dx+'px,'+dy+'px)';
   guide.forEach(s=>s.classList.toggle('hot',+s.textContent===cur))}
-function end(commit){if(!jc)return;jc=null;knob.style.transform='';guide.forEach(s=>s.classList.remove('hot'));
-  if(commit){if(cur)enter(cur);else{const n=Date.now();if(n-lastTap<350){lastTap=0;enter(5)}else lastTap=n}}cur=0}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);
-  const r=joy.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};mv(e)});
+function end(commit){if(!jc)return;jc=null;clearTimeout(jt);joy.classList.remove('rough');knob.style.transform='';guide.forEach(s=>s.classList.remove('hot'));
+  if(commit){if(held)rough(cur||5);else if(cur)roughOn?rough(cur):enter(cur);else taps('joy',5,2)}cur=0;held=false}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);held=false;
+  const r=joy.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};mv(e);
+  jt=setTimeout(()=>{held=true;joy.classList.add('rough');buzz()},2000)});
 joy.addEventListener('pointermove',e=>{if(jc)mv(e)});
 joy.addEventListener('pointerup',()=>end(true));
 joy.addEventListener('pointercancel',()=>end(false));
+
+/* ---------- move joystick (left): push to move the selected cell, hold to keep moving ---------- */
+const DV=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],POS=[5,8,7,6,3,0,1,2];
+const mj=$('#mjoy'),mk=$('#mknob'),mg=[...mj.querySelectorAll('.g span')];
+let mc=null,md=-1,mt=null;
+function step(k){const[dx,dy]=DV[k];
+  if(sel<0)sel=40;else sel=Math.max(0,Math.min(8,R(sel)+dy))*9+Math.max(0,Math.min(8,C(sel)+dx));
+  note='';render();showSel();buzz()}
+function mmv(e){let dx=e.clientX-mc.x,dy=e.clientY-mc.y;const d=Math.hypot(dx,dy);
+  const k=d>TH?ang(dx,dy):-1;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
+  mk.style.transform='translate('+dx+'px,'+dy+'px)';
+  if(k!==md){md=k;clearInterval(mt);mg.forEach((s,i)=>s.classList.toggle('hot',k>=0&&i===POS[k]));
+    if(k>=0){step(k);mt=setInterval(()=>step(k),190)}}}
+function mend(){mc=null;md=-1;clearInterval(mt);mk.style.transform='';mg.forEach(s=>s.classList.remove('hot'))}
+mj.addEventListener('pointerdown',e=>{e.preventDefault();mj.setPointerCapture(e.pointerId);
+  const r=mj.getBoundingClientRect();mc={x:r.left+r.width/2,y:r.top+r.height/2};mmv(e)});
+mj.addEventListener('pointermove',e=>{if(mc)mmv(e)});
+mj.addEventListener('pointerup',mend);mj.addEventListener('pointercancel',mend);
+function showSel(){if(sel<0)return;const a=cells[sel].getBoundingClientRect(),b=stage.getBoundingClientRect(),m=24;let dx=0,dy=0;
+  if(a.left<b.left+m)dx=b.left+m-a.left;else if(a.right>b.right-m)dx=b.right-m-a.right;
+  if(a.top<b.top+m)dy=b.top+m-a.top;else if(a.bottom>b.bottom-m)dy=b.bottom-m-a.bottom;
+  if(dx||dy){V.x+=dx;V.y+=dy;applyV()}}
 
 /* ---------- zoom, pan, mini-map ---------- */
 const stage=$('#stage'),world=$('#world');
@@ -275,7 +317,9 @@ function render(){
   for(let i=0;i<81;i++){const d=v[i];if(d){rs[R(i)][d]++;cs[C(i)][d]++;bs[B(i)][d]++}}
   const sr=sel<0?-1:R(sel),sc=sel<0?-1:C(sel),sb=sel<0?-1:B(sel),sv=sel<0?0:v[sel];
   const off=1-S.dim,tint=k=>'color-mix(in srgb,var(--'+k+'c) 30%,var(--cell))';
-  cells.forEach((e,i)=>{const d=v[i],r=R(i),c=C(i),b=B(i);e.textContent=d||'';
+  cells.forEach((e,i)=>{const d=v[i],r=R(i),c=C(i),b=B(i);if(d)e.textContent=d;else if(S.n[i]){let h='<span class="nt">';
+      for(let k=1;k<=9;k++){const on=S.n[i]>>(k-1)&1;h+='<i'+(on&&(rs[r][k]||cs[c][k]||bs[b][k])?' class="x"':'')+'>'+(on?k:'')+'</i>'}
+      e.innerHTML=h+'</span>'}else e.textContent='';
     e.className='cell'+(S.g[i]?' given':'')+(i===sel?' sel':'')
       +(sv&&d===sv&&i!==sel?' same':'')+(d&&(rs[r][d]>1||cs[c][d]>1||bs[b][d]>1)?' bad':'');
     const hl=[];if(sel>=0){if(r===sr)hl.push('row');if(c===sc)hl.push('col');if(b===sb)hl.push('blk')}
@@ -287,11 +331,11 @@ function render(){
   mark(rowH,rs,sr);mark(colH,cs,sc);mark(blkH,bs,sb);
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   document.querySelectorAll('#inSeg button').forEach(b=>b.classList.toggle('on',b.dataset.i===S.inp));
-  $('#panel').className='panel '+S.inp;
+  $('#panel').className='panel '+S.inp;$('#bRough').classList.toggle('on',roughOn);
   $('#dim').value=Math.round(S.dim*100);$('#dimv').textContent=Math.round(S.dim*100)+'%';
   $('#hint').textContent=S.mode==='given'
-    ?'Step 1: tap a cell, then enter the printed (given) numbers.'
-    :'Step 2: tap a cell, then enter your own numbers while solving.';
+    ?'Step 1: tap a cell, enter the given numbers.'
+    :'Step 2: solve. Hold 2s or tap 3× = rough note.';
   let t;
   if(note)t=note;
   else if(sel<0)t='Tap a cell to see which numbers are still open for it.';
