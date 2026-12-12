@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f9">
+<title>Sudoku Helper</title>
+<style>
+:root{
+  --bg:#f4f5f9;--ink:#161b2b;--mut:#6c7489;--line:#cdd2e0;--cell:#fff;
+  --rowc:#d97f00;--rowbg:#fff3de;--colc:#0b9484;--colbg:#dff5f1;--blkc:#7446f0;--blkbg:#ece6ff;
+  --solved:#1763d6;--bad:#d62f3a;
+  --c:calc((min(100vw,440px) - 64px)/10);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12151d;--ink:#eef0f7;--mut:#99a1b5;--line:#39415a;--cell:#1d2230;
+  --rowc:#ffb347;--rowbg:#2c2414;--colc:#3fd6c3;--colbg:#10292a;--blkc:#a88fff;--blkbg:#241d3d;
+  --solved:#6eaaff;--bad:#ff6b75}
+  meta{color-scheme:dark}}
+:root{color-scheme:light dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.app{max-width:440px;margin:0 auto;padding:8px 8px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--cell)}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;font-size:14px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mut);margin:7px 2px 6px;min-height:18px}
+.legend{display:flex;gap:6px;font-size:12px;font-weight:700;margin:0 0 8px}
+.legend span{padding:2px 8px;border-radius:99px;border:1.5px solid}
+.legend .r{color:var(--rowc);background:var(--rowbg);border-color:var(--rowc)}
+.legend .c{color:var(--colc);background:var(--colbg);border-color:var(--colc)}
+.legend .b{color:var(--blkc);background:var(--blkbg);border-color:var(--blkc)}
+.board{display:grid;gap:2px;width:max-content;margin:0 auto;padding:3px;
+  grid-template-columns:repeat(3,var(--c)) 6px repeat(3,var(--c)) 6px repeat(3,var(--c)) 6px var(--c);
+  grid-template-rows:calc(var(--c) + 4px) repeat(3,var(--c)) 6px repeat(3,var(--c)) 6px repeat(3,var(--c))}
+.blk{margin:-3px;border:2px solid var(--blkc);border-radius:9px;background:var(--blkbg);pointer-events:none}
+.cell{border:1px solid var(--line);background:var(--cell);border-radius:4px;padding:0;
+  font-size:calc(var(--c)*.62);font-weight:500;color:var(--solved)}
+.cell.given{color:var(--ink);font-weight:800}
+.cell.peer{background:color-mix(in srgb,var(--blkc) 12%,var(--cell))}
+.cell.same{background:color-mix(in srgb,var(--solved) 28%,var(--cell))}
+.cell.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--cell))}
+.cell.sel{outline:2.5px solid var(--ink);outline-offset:-1px;position:relative}
+.hb{display:grid;grid-template-columns:repeat(3,1fr);place-items:center;border-radius:6px;
+  font-size:calc(var(--c)*.31);font-weight:800;line-height:1;border:1.5px solid}
+.hb.col{margin-bottom:4px}
+.hb.row{background:var(--rowbg);border-color:var(--rowc);color:var(--rowc)}
+.hb.col{background:var(--colbg);border-color:var(--colc);color:var(--colc)}
+.hb.blk{background:var(--blkbg);border-color:var(--blkc);color:var(--blkc);aspect-ratio:1;font-size:11px}
+.hb.row.act{box-shadow:0 0 0 2.5px var(--rowc)}
+.hb.col.act{box-shadow:0 0 0 2.5px var(--colc)}
+.hb.blk.act{box-shadow:0 0 0 2.5px var(--blkc)}
+.hb .x{opacity:.3;text-decoration:line-through;text-decoration-thickness:2px}
+.sub{font-size:12px;color:var(--mut);margin:10px 2px 4px}
+.blocks{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.bw i{display:block;text-align:center;font-style:normal;font-size:11px;font-weight:700;color:var(--blkc);margin-bottom:2px}
+.info{min-height:40px;margin:10px 2px 6px;font-size:14px;line-height:1.35}
+.info b{font-weight:800}
+.panel{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+.panel.joy{flex-direction:row;align-items:center}
+.panel.pad{flex-direction:column}
+.joy-wrap{display:flex;justify-content:center;flex:0 0 auto}
+.pad-wrap{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.pad-wrap button{height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);font-size:20px;font-weight:700}
+.pad-wrap button:active{background:var(--ink);color:var(--bg)}
+.panel.joy .pad-wrap,.panel.pad .joy-wrap{display:none}
+#joy{position:relative;width:144px;height:144px;border-radius:50%;border:2px solid var(--ink);background:var(--cell);touch-action:none;user-select:none;-webkit-user-select:none}
+#joy .g{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;font-weight:800;font-size:15px;color:var(--mut)}
+#joy .g span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+#joy .g span.hot{background:var(--solved);color:#fff}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:var(--ink);opacity:.82;box-shadow:0 2px 8px #0004;pointer-events:none;transition:transform .08s}
+.acts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.panel.pad .acts{grid-template-columns:repeat(4,1fr)}
+.acts button{padding:11px 4px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-size:13px;font-weight:700}
+.acts .danger{color:var(--bad)}
+button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <div class="seg" id="modeSeg">
+      <button data-m="given">a) Input given numbers</button>
+      <button data-m="solve">b) Solving</button>
+    </div>
+    <div class="seg" id="inSeg">
+      <button data-i="joy">Joystick</button>
+      <button data-i="pad">1 to 9</button>
+    </div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="legend"><span class="r">Row</span><span class="c">Column</span><span class="b">3×3 block</span></div>
+
+  <div class="board" id="board"></div>
+
+  <div class="sub">3×3 blocks, numbered 1–9 (left to right, top to bottom)</div>
+  <div class="blocks" id="blocks"></div>
+
+  <div class="info" id="info"></div>
+
+  <div class="panel joy" id="panel">
+    <div class="joy-wrap">
+      <div id="joy">
+        <div class="g"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+        <div id="knob"></div>
+      </div>
+    </div>
+    <div class="pad-wrap" id="padWrap"></div>
+    <div class="acts">
+      <button id="bUndo">Undo</button>
+      <button id="bErase">Erase</button>
+      <button id="bClear">Clear solved</button>
+      <button id="bReset" class="danger">Reset all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const KEY='sudokuHelper1';
+let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy'};
+let hist=[],sel=-1,note='';
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v&&j.v.length===81)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const R=i=>Math.floor(i/9),C=i=>i%9,B=i=>Math.floor(R(i)/3)*3+Math.floor(C(i)/3);
+const T=n=>n+Math.floor(n/3)+1, RT=n=>n+Math.floor(n/3)+2;
+
+/* ---------- build board ---------- */
+const board=$('#board'),cells=[],rowH=[],colH=[],blkH=[];
+function mini(cls){const d=document.createElement('div');d.className='hb '+cls;
+  for(let i=1;i<=9;i++){const s=document.createElement('span');s.textContent=i;d.appendChild(s)}return d}
+for(let b=0;b<9;b++){const e=document.createElement('div');e.className='blk';
+  e.style.gridColumn=T((b%3)*3)+' / span 3';e.style.gridRow=RT(Math.floor(b/3)*3)+' / span 3';board.appendChild(e)}
+for(let i=0;i<81;i++){const e=document.createElement('button');e.className='cell';
+  e.style.gridColumn=T(C(i));e.style.gridRow=RT(R(i));e.setAttribute('aria-label','Row '+(R(i)+1)+' column '+(C(i)+1));
+  e.onclick=()=>{sel=i;note='';render()};board.appendChild(e);cells.push(e)}
+for(let c=0;c<9;c++){const h=mini('col');h.style.gridColumn=T(c);h.style.gridRow=1;board.appendChild(h);colH.push(h)}
+for(let r=0;r<9;r++){const h=mini('row');h.style.gridColumn=13;h.style.gridRow=RT(r);board.appendChild(h);rowH.push(h)}
+for(let b=0;b<9;b++){const w=document.createElement('div');w.className='bw';
+  const l=document.createElement('i');l.textContent=b+1;const h=mini('blk');w.append(l,h);$('#blocks').appendChild(w);blkH.push(h)}
+const padWrap=$('#padWrap');
+for(let d=1;d<=9;d++){const b=document.createElement('button');b.textContent=d;b.onclick=()=>enter(d);padWrap.appendChild(b)}
+
+/* ---------- actions ---------- */
+const snap=()=>{hist.push(JSON.stringify([S.v,S.g]));if(hist.length>150)hist.shift()};
+function enter(d){
+  if(sel<0){flash('Tap a cell first.');return}
+  if(S.mode==='solve'&&S.g[sel]){flash('That is a given number. Switch to “Input given numbers” to change it.');return}
+  if(S.v[sel]===d&&S.g[sel]===(S.mode==='given'))return;
+  snap();S.v[sel]=d;S.g[sel]=S.mode==='given';save();note='';
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+  render();
+}
+function erase(){
+  if(sel<0||!S.v[sel])return;
+  if(S.mode==='solve'&&S.g[sel]){flash('That is a given number. Switch to “Input given numbers” to erase it.');return}
+  snap();S.v[sel]=0;S.g[sel]=false;save();render();
+}
+function flash(m){note=m;render();setTimeout(()=>{if(note===m){note='';render()}},2600)}
+$('#bUndo').onclick=()=>{const p=hist.pop();if(!p)return;[S.v,S.g]=JSON.parse(p);save();render()};
+$('#bErase').onclick=erase;
+$('#bClear').onclick=()=>{if(!S.v.some((x,i)=>x&&!S.g[i]))return;if(!confirm('Remove all numbers you entered while solving? Given numbers stay.'))return;
+  snap();S.v=S.v.map((x,i)=>S.g[i]?x:0);save();render()};
+$('#bReset').onclick=()=>{if(!confirm('Clear the whole puzzle, including given numbers?'))return;
+  snap();S.v=Array(81).fill(0);S.g=Array(81).fill(false);sel=-1;S.mode='given';save();render()};
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
+document.querySelectorAll('#inSeg button').forEach(b=>b.onclick=()=>{S.inp=b.dataset.i;save();render()});
+document.addEventListener('keydown',e=>{
+  if(/^[1-9]$/.test(e.key))enter(+e.key);
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')erase();
+  else if(e.key.startsWith('Arrow')&&sel>=0){e.preventDefault();
+    const r=R(sel),c=C(sel);const nr=r+(e.key==='ArrowDown')-(e.key==='ArrowUp'),nc=c+(e.key==='ArrowRight')-(e.key==='ArrowLeft');
+    if(nr>=0&&nr<9&&nc>=0&&nc<9){sel=nr*9+nc;render()}}});
+
+/* ---------- joystick ---------- */
+const joy=$('#joy'),knob=$('#knob'),guide=[...joy.querySelectorAll('.g span')];
+let jc=null,lastTap=0,cur=0;
+const MAXT=38,TH=18,MAP=[6,9,8,7,4,1,2,3];   // right, down-right, down, down-left, left, up-left, up, up-right
+const dirOf=(dx,dy)=>MAP[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
+function mv(e){let dx=e.clientX-jc.x,dy=e.clientY-jc.y;const d=Math.hypot(dx,dy);
+  cur=d>TH?dirOf(dx,dy):0;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';
+  guide.forEach(s=>s.classList.toggle('hot',+s.textContent===cur))}
+function end(commit){if(!jc)return;jc=null;knob.style.transform='';guide.forEach(s=>s.classList.remove('hot'));
+  if(commit){if(cur)enter(cur);else{const n=Date.now();if(n-lastTap<350){lastTap=0;enter(5)}else lastTap=n}}cur=0}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);
+  const r=joy.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};mv(e)});
+joy.addEventListener('pointermove',e=>{if(jc)mv(e)});
+joy.addEventListener('pointerup',()=>end(true));
+joy.addEventListener('pointercancel',()=>end(false));
+
+/* ---------- render ---------- */
+function render(){
+  const v=S.v,rs=[],cs=[],bs=[];
+  for(let i=0;i<9;i++){rs.push(Array(10).fill(0));cs.push(Array(10).fill(0));bs.push(Array(10).fill(0))}
+  for(let i=0;i<81;i++){const d=v[i];if(d){rs[R(i)][d]++;cs[C(i)][d]++;bs[B(i)][d]++}}
+  const sr=sel<0?-1:R(sel),sc=sel<0?-1:C(sel),sb=sel<0?-1:B(sel),sv=sel<0?0:v[sel];
+  cells.forEach((e,i)=>{const d=v[i],r=R(i),c=C(i),b=B(i);e.textContent=d||'';
+    e.className='cell'+(S.g[i]?' given':'')+(i===sel?' sel':'')
+      +(sel>=0&&i!==sel&&(r===sr||c===sc||b===sb)?' peer':'')+(sv&&d===sv&&i!==sel?' same':'')
+      +(d&&(rs[r][d]>1||cs[c][d]>1||bs[b][d]>1)?' bad':'')});
+  const mark=(hs,sets,act)=>hs.forEach((h,k)=>{h.classList.toggle('act',k===act);
+    [...h.children].forEach((s,j)=>s.classList.toggle('x',sets[k][j+1]>0))});
+  mark(rowH,rs,sr);mark(colH,cs,sc);mark(blkH,bs,sb);
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  document.querySelectorAll('#inSeg button').forEach(b=>b.classList.toggle('on',b.dataset.i===S.inp));
+  $('#panel').className='panel '+S.inp;
+  $('#hint').textContent=S.mode==='given'
+    ?'Step 1: tap a cell, then enter the printed (given) numbers.'
+    :'Step 2: tap a cell, then enter your own numbers while solving.';
+  let t;
+  if(note)t=note;
+  else if(sel<0)t='Tap a cell to see which numbers are still open for it.';
+  else{
+    const where='Row <b>'+(sr+1)+'</b> · Column <b>'+(sc+1)+'</b> · Block <b>'+(sb+1)+'</b>';
+    if(sv)t=where;
+    else{const ok=[];for(let d=1;d<=9;d++)if(!rs[sr][d]&&!cs[sc][d]&&!bs[sb][d])ok.push(d);
+      t=where+'<br>Can be: <b>'+(ok.length?ok.join(' '):'nothing, check for a mistake')+'</b>'}
+  }
+  $('#info').innerHTML=t;
+}
+render();
+})();
+</script>
+</body>
+</html>
