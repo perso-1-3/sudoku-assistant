@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku Helper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#f4f5f9">
 <title>Sudoku Helper</title>
 <style>
@@ -19,8 +24,8 @@
   meta{color-scheme:dark}}
 :root{color-scheme:light dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
-.app{max-width:440px;margin:0 auto;padding:8px 8px 0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.app{max-width:440px;margin:0 auto;padding:max(8px,env(safe-area-inset-top,0px)) 8px 0;height:100vh;height:100dvh;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer}
 .bar{display:flex;flex-direction:column;gap:6px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--cell)}
@@ -39,8 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cell{border:1px solid var(--line);background:var(--cell);border-radius:4px;padding:0;
   font-size:calc(var(--c)*.62);font-weight:500;color:var(--solved)}
 .cell.given{color:var(--ink);font-weight:800}
-.cell.peer{background:color-mix(in srgb,var(--blkc) 12%,var(--cell))}
-.cell.same{background:color-mix(in srgb,var(--solved) 28%,var(--cell))}
+.cell.same{box-shadow:inset 0 0 0 2.5px var(--solved)}
 .cell.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--cell))}
 .cell.sel{outline:2.5px solid var(--ink);outline-offset:-1px;position:relative}
 .hb{display:grid;grid-template-columns:repeat(3,1fr);place-items:center;border-radius:6px;
@@ -56,9 +60,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sub{font-size:12px;color:var(--mut);margin:10px 2px 4px}
 .blocks{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
 .bw i{display:block;text-align:center;font-style:normal;font-size:11px;font-weight:700;color:var(--blkc);margin-bottom:2px}
-.info{min-height:40px;margin:10px 2px 6px;font-size:14px;line-height:1.35}
+.info{height:52px;overflow:hidden;margin:6px 2px 4px;font-size:14px;line-height:1.35}
 .info b{font-weight:800}
-.panel{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);
+.panel{flex:none;background:var(--bg);border-top:1.5px solid var(--line);
   padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
 .panel.joy{flex-direction:row;align-items:center}
 .panel.pad{flex-direction:column}
@@ -78,6 +82,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts button{padding:11px 4px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-size:13px;font-weight:700}
 .acts .danger{color:var(--bad)}
 button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
+.stage{position:relative;flex:1;min-height:180px;overflow:hidden;touch-action:none;border-radius:12px;border:1.5px dashed var(--line)}
+#world{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;display:flex;flex-direction:column;padding:6px 6px 8px}
+.zc{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
+.zc button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-weight:800;font-size:16px;opacity:.9}
+#miniwrap{position:absolute;right:6px;top:6px;display:none;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;font-size:11px;font-weight:700;color:var(--mut)}
+#mini{position:relative;border:1.5px solid var(--ink);background:var(--cell);border-radius:4px;opacity:.92}
+#mv{position:absolute;border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.dimrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin-top:6px}
+.dimrow input{flex:1;accent-color:var(--blkc)}
+.dimrow b{min-width:34px;text-align:right;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -92,13 +106,19 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
       <button data-i="pad">1 to 9</button>
     </div>
   </div>
+  <label class="dimrow">Dim others<input type="range" id="dim" min="0" max="90" step="5"><b id="dimv"></b></label>
   <div class="hint" id="hint"></div>
   <div class="legend"><span class="r">Row</span><span class="c">Column</span><span class="b">3×3 block</span></div>
 
-  <div class="board" id="board"></div>
-
-  <div class="sub">3×3 blocks, numbered 1–9 (left to right, top to bottom)</div>
-  <div class="blocks" id="blocks"></div>
+  <div class="stage" id="stage">
+    <div id="world">
+      <div class="board" id="board"></div>
+      <div class="sub">3×3 blocks, numbered 1–9 (left to right, top to bottom)</div>
+      <div class="blocks" id="blocks"></div>
+    </div>
+    <div id="miniwrap"><div id="mini"><i id="mv"></i></div><span id="zl"></span></div>
+    <div class="zc"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit to screen">⤢</button></div>
+  </div>
 
   <div class="info" id="info"></div>
 
@@ -123,7 +143,7 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
 (()=>{
 const $=s=>document.querySelector(s);
 const KEY='sudokuHelper1';
-let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy'};
+let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy',dim:.55};
 let hist=[],sel=-1,note='';
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v&&j.v.length===81)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -194,22 +214,81 @@ joy.addEventListener('pointermove',e=>{if(jc)mv(e)});
 joy.addEventListener('pointerup',()=>end(true));
 joy.addEventListener('pointercancel',()=>end(false));
 
+/* ---------- zoom, pan, mini-map ---------- */
+const stage=$('#stage'),world=$('#world');
+let V={s:1,x:0,y:0},fitS=1,ww=1,wh=1,sw=1,sh=1;
+function measure(){ww=world.offsetWidth;wh=world.offsetHeight;sw=stage.clientWidth;sh=stage.clientHeight;fitS=Math.min(sw/ww,sh/wh)}
+function applyV(){
+  V.s=Math.min(fitS*5,Math.max(fitS*.5,V.s));
+  const w=ww*V.s,h=wh*V.s,m=40;
+  V.x=w<=sw?(sw-w)/2:Math.min(m,Math.max(sw-w-m,V.x));
+  V.y=h<=sh?(sh-h)/2:Math.min(m,Math.max(sh-h-m,V.y));
+  world.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
+  const z=V.s>fitS*1.05;$('#miniwrap').style.display=z?'flex':'none';
+  if(z){const mw=70,mn=$('#mini');mn.style.width=mw+'px';mn.style.height=(mw*wh/ww)+'px';
+    const l=Math.max(0,-V.x/V.s/ww),t=Math.max(0,-V.y/V.s/wh),r=Math.min(1,(sw-V.x)/V.s/ww),b=Math.min(1,(sh-V.y)/V.s/wh),mv=$('#mv');
+    mv.style.left=l*100+'%';mv.style.top=t*100+'%';mv.style.width=(r-l)*100+'%';mv.style.height=(b-t)*100+'%';
+    $('#zl').textContent=Math.round(V.s/fitS*100)+'%'}
+}
+function fit(){measure();V.s=fitS;V.x=(sw-ww*fitS)/2;V.y=(sh-wh*fitS)/2;applyV()}
+function zoomAt(px,py,f){const ns=Math.min(fitS*5,Math.max(fitS*.5,V.s*f));f=ns/V.s;V.x=px-(px-V.x)*f;V.y=py-(py-V.y)*f;V.s=ns;applyV()}
+const P=new Map();let G=null,suppress=false,lastUp={t:0,x:0,y:0};
+const sp=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.zc'))return;
+  const p=sp(e);P.set(e.pointerId,p);
+  if(P.size===2){const[a,b]=[...P.values()];G={k:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};suppress=true;return}
+  if(P.size>2)return;
+  if(Date.now()-lastUp.t<300&&Math.hypot(p.x-lastUp.x,p.y-lastUp.y)<40){G={k:'dz',x:p.x,y:p.y,s:V.s,moved:false};suppress=true}
+  else G={k:'pan',x:p.x,y:p.y,vx:V.x,vy:V.y,moved:false};
+});
+stage.addEventListener('pointermove',e=>{
+  if(!P.has(e.pointerId)||!G)return;
+  const p=sp(e);P.set(e.pointerId,p);
+  if(G.k==='pinch'&&P.size>=2){const[a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    zoomAt(mx,my,d/G.d);V.x+=mx-G.mx;V.y+=my-G.my;applyV();G.d=d;G.mx=mx;G.my=my}
+  else if(G.k==='dz'){const dy=p.y-G.y;if(Math.abs(dy)>6)G.moved=true;
+    if(G.moved)zoomAt(G.x,G.y,G.s*Math.exp(-dy/140)/V.s)}      // drag up = zoom in, drag down = zoom out
+  else if(G.k==='pan'){const dx=p.x-G.x,dy=p.y-G.y;
+    if(!G.moved&&Math.hypot(dx,dy)>8){G.moved=true;suppress=true}
+    if(G.moved){V.x=G.vx+dx;V.y=G.vy+dy;applyV()}}
+});
+const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(G&&G.k==='dz'&&!G.moved){if(V.s>fitS*1.2)fit();else{const p=sp(e);zoomAt(p.x,p.y,fitS*2.2/V.s)}lastUp.t=0}
+  else if(G&&G.k==='pan'&&!G.moved)lastUp={t:Date.now(),...sp(e)};
+  if(G&&G.k==='pinch'&&P.size<2)G=null;
+  if(!P.size){G=null;setTimeout(()=>{suppress=false},60)}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault()}},true);
+stage.addEventListener('wheel',e=>{e.preventDefault();const p=sp(e);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015))},{passive:false});
+$('#zIn').onclick=()=>zoomAt(sw/2,sh/2,1.3);
+$('#zOut').onclick=()=>zoomAt(sw/2,sh/2,1/1.3);
+$('#zFit').onclick=fit;
+$('#dim').oninput=e=>{S.dim=e.target.value/100;save();render()};
+try{new ResizeObserver(()=>{const was=Math.abs(V.s-fitS)<.01;measure();was?fit():applyV()}).observe(stage)}catch(e){}
+try{if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
+
 /* ---------- render ---------- */
 function render(){
   const v=S.v,rs=[],cs=[],bs=[];
   for(let i=0;i<9;i++){rs.push(Array(10).fill(0));cs.push(Array(10).fill(0));bs.push(Array(10).fill(0))}
   for(let i=0;i<81;i++){const d=v[i];if(d){rs[R(i)][d]++;cs[C(i)][d]++;bs[B(i)][d]++}}
   const sr=sel<0?-1:R(sel),sc=sel<0?-1:C(sel),sb=sel<0?-1:B(sel),sv=sel<0?0:v[sel];
+  const off=1-S.dim,tint=k=>'color-mix(in srgb,var(--'+k+'c) 30%,var(--cell))';
   cells.forEach((e,i)=>{const d=v[i],r=R(i),c=C(i),b=B(i);e.textContent=d||'';
     e.className='cell'+(S.g[i]?' given':'')+(i===sel?' sel':'')
-      +(sel>=0&&i!==sel&&(r===sr||c===sc||b===sb)?' peer':'')+(sv&&d===sv&&i!==sel?' same':'')
-      +(d&&(rs[r][d]>1||cs[c][d]>1||bs[b][d]>1)?' bad':'')});
-  const mark=(hs,sets,act)=>hs.forEach((h,k)=>{h.classList.toggle('act',k===act);
+      +(sv&&d===sv&&i!==sel?' same':'')+(d&&(rs[r][d]>1||cs[c][d]>1||bs[b][d]>1)?' bad':'');
+    const hl=[];if(sel>=0){if(r===sr)hl.push('row');if(c===sc)hl.push('col');if(b===sb)hl.push('blk')}
+    e.style.opacity=sel>=0&&!hl.length?off:'';
+    e.style.background=!hl.length?'':hl.length===1?tint(hl[0])
+      :'linear-gradient(135deg,'+hl.map((k,n)=>tint(k)+' '+(n*100/hl.length)+'% '+((n+1)*100/hl.length)+'%').join(',')+')'});
+  const mark=(hs,sets,act)=>hs.forEach((h,k)=>{h.classList.toggle('act',k===act);h.style.opacity=sel>=0&&k!==act?off:'';
     [...h.children].forEach((s,j)=>s.classList.toggle('x',sets[k][j+1]>0))});
   mark(rowH,rs,sr);mark(colH,cs,sc);mark(blkH,bs,sb);
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   document.querySelectorAll('#inSeg button').forEach(b=>b.classList.toggle('on',b.dataset.i===S.inp));
   $('#panel').className='panel '+S.inp;
+  $('#dim').value=Math.round(S.dim*100);$('#dimv').textContent=Math.round(S.dim*100)+'%';
   $('#hint').textContent=S.mode==='given'
     ?'Step 1: tap a cell, then enter the printed (given) numbers.'
     :'Step 2: tap a cell, then enter your own numbers while solving.';
@@ -225,6 +304,7 @@ function render(){
   $('#info').innerHTML=t;
 }
 render();
+fit();addEventListener('load',fit);
 })();
 </script>
 </body>
