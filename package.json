@@ -2,7 +2,7 @@
   "name": "sudoku-assistant",
   "version": "1.0.0",
   "private": true,
-  "author": "hunt_9i",
+  "author": "new-game-9",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"

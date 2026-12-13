@@ -1,8 +1,8 @@
-<p align="center"><img src="banner.png" alt="sudoku-assistant by hunt_9i" width="100%"></p>
+<p align="center"><img src="banner.png" alt="sudoku-assistant by new-game-9" width="100%"></p>
 
 # sudoku-assistant
 
-A solving assistant for 9×9 Sudoku. **Developer: hunt_9i**
+A solving assistant for 9×9 Sudoku. **Developer: new-game-9**
 
 - **Row, column and block helper boxes** (1–9) that cross out numbers automatically
 - Touch a cell: its row (amber), column (teal) and 3×3 block (purple) light up, the rest dims (adjustable)
@@ -23,4 +23,4 @@ A solving assistant for 9×9 Sudoku. **Developer: hunt_9i**
 | Rough note | Hold 2 seconds, or tap 3 times quickly, or switch **Rough** on |
 | Zoom | Pinch, or double-tap and drag up/down |
 
-© hunt_9i
+© new-game-9

@@ -1,5 +1,5 @@
 {
-  "appId": "com.hunt9i.sudokuhelper",
+  "appId": "com.newgame9.sudokuassistant",
   "appName": "sudoku-assistant",
   "webDir": "www",
   "server": { "androidScheme": "https" },
