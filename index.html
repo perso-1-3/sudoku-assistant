@@ -96,23 +96,94 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
 .dimrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin-top:6px}
 .dimrow input{flex:1;accent-color:var(--blkc)}
 .dimrow b{min-width:34px;text-align:right;color:var(--ink)}
+/* ===== motion system ===== */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--sheet:cubic-bezier(.32,.72,0,1)}
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html.rm .cd{animation-duration:30s!important}
+button{transition:transform .22s var(--spring),background .25s,color .25s,opacity .25s,box-shadow .25s,border-color .25s}
+button:active{transform:scale(.94)}
+.top{display:flex;gap:6px;align-items:stretch}.top .seg{flex:1;min-width:0}
+.ib{flex:none;width:42px;border:1.5px solid var(--line);border-radius:12px;background:var(--cell);font-size:18px;display:grid;place-items:center;box-shadow:0 1px 3px #0001}
+.ib.err{width:auto;padding:0 9px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:3px}
+.ib.err.some{color:var(--rowc);border-color:var(--rowc)}.ib.err.hot{background:var(--bad);color:#fff;border-color:var(--bad);animation:wob 1.4s var(--ease) infinite}
+@keyframes wob{0%,60%,100%{transform:none}70%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
+.seg{position:relative;box-shadow:0 1px 3px #0001}
+.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;background:var(--ink);transform:translateX(var(--p,0%));transition:transform .45s var(--spring)}
+.seg button{position:relative;z-index:1}.seg button.on{background:none;color:var(--bg)}
+.prog{display:flex;align-items:center;gap:8px;margin:-2px 2px 8px;font-size:11px;font-weight:700;color:var(--mut)}
+.prog div{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--blkc),var(--colc));transition:width .7s var(--ease)}
+.cell{position:relative;transition:opacity .35s var(--ease),background .3s,color .3s,box-shadow .25s,outline-color .2s}
+.hb,.hb span{transition:opacity .4s var(--ease),box-shadow .3s}
+.cell.pop{animation:pop .4s var(--spring)}.cell.shake{animation:shake .4s var(--ease)}
+@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.cell.hint{z-index:3;animation:ring 1.5s ease-out infinite;border-color:var(--rowc)}
+.cell.hint:not(.hintbad)::after{content:attr(data-h);position:absolute;inset:0;display:grid;place-items:center;color:var(--rowc);font-weight:800;animation:fade .5s var(--ease)}
+.cell.hintbad{border-color:var(--bad);animation:ringr 1.5s ease-out infinite}
+.cell.nudge{z-index:3;animation:ringb 1.6s ease-out infinite}
+@keyframes fade{from{opacity:0;transform:scale(.6)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rowc) 75%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes ringr{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 75%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes ringb{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blkc) 75%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.board.intro .cell{animation:cellIn .55s var(--spring) both;animation-delay:calc(var(--d)*11ms + .55s)}
+@keyframes cellIn{from{opacity:0;transform:scale(.55)}}
+.bob{display:inline-block;animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.jy.drag .jk{transition:none}.jk{transition:transform .32s var(--spring)}
+#skel{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;background:var(--bg);transition:opacity .5s var(--ease),visibility 0s .5s}
+#skel.gone{opacity:0;visibility:hidden}
+#skel i{border-radius:14px;background:linear-gradient(100deg,var(--line) 30%,var(--cell) 50%,var(--line) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{to{background-position:-300% 0}}
+#hcard{position:absolute;z-index:4;top:6px;left:6px;right:6px;padding:9px 10px 11px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;overflow:hidden;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translateY(-16px) scale(.96);transition:transform .5s var(--spring),opacity .3s,visibility 0s .5s}
+#hcard.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#hcard .ht{flex:1;font-size:12.5px;line-height:1.3}#hcard b{display:block;font-size:13.5px;color:var(--rowc)}
+#hcard button{border:0;border-radius:9px;padding:7px 10px;font-weight:800;font-size:12px;background:var(--rowc);color:#fff}#hcard #hx{background:#fff2;color:inherit;padding:7px 9px}
+.cd{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--rowc);transform-origin:left}
+#hcard.show .cd{animation:cd 30s linear forwards}@keyframes cd{to{transform:scaleX(0)}}
+#toast{position:absolute;z-index:6;left:50%;bottom:8px;max-width:calc(100% - 100px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translate(-50%,24px) scale(.94);transition:transform .5s var(--spring),opacity .3s,visibility 0s .5s}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+#toast button{border:0;background:none;color:var(--rowc);font-weight:800;font-size:13px;padding:0}
+.scrim{position:fixed;inset:0;z-index:20;background:#0007;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}.scrim.open{opacity:1;visibility:visible;transition-delay:0s}
+.sheet{position:fixed;z-index:21;left:50%;bottom:0;width:min(100%,440px);padding:4px 18px calc(18px + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px #0005;visibility:hidden;transform:translate(-50%,105%);transition:transform .5s var(--sheet),visibility 0s .5s;max-height:88dvh;overflow:auto}
+.sheet.open{visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.grab{height:26px;display:grid;place-items:center;touch-action:none;cursor:grab}.grab::before{content:"";width:40px;height:5px;border-radius:9px;background:var(--line)}
+.sheet h3{margin:0 0 10px;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.row.col{flex-direction:column;align-items:stretch;gap:8px}.row label{display:flex;justify-content:space-between}.row b{color:var(--blkc)}
+.row input[type=range]{width:100%;accent-color:var(--blkc);height:28px}
+.sw{width:52px;height:32px;border:0;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0004;transition:transform .4s var(--spring)}
+.sw.on{background:var(--colc)}.sw.on i{transform:translateX(20px)}.sw:active i{width:32px}
+.track{display:flex;gap:4px}.track i{flex:1;height:12px;border-radius:5px;background:var(--line);transition:background .15s,transform .3s var(--spring)}.track i.a{background:var(--blkc);transform:scaleY(1.7)}
+.sheet .seg{min-width:170px}.btns{display:flex;gap:8px}.btns button{flex:1;padding:11px;border:1.5px solid var(--line);border-radius:12px;background:var(--cell);font-weight:700;font-size:13px}
+.dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:#000a;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.dlg.open{opacity:1;visibility:visible;transition-delay:0s}
+.card{width:min(100%,340px);padding:22px 20px 18px;border-radius:26px;background:var(--bg);text-align:center;overflow:hidden;transform:scale(.85) translateY(16px);transition:transform .55s var(--spring);box-shadow:0 20px 60px #0007}
+.dlg.open .card{transform:none}.card h2{margin:6px 0;font-size:34px}.card p{margin:0 0 14px;font-size:14px;color:var(--mut);line-height:1.4}
+.card .ic{font-size:54px;display:inline-block}.dlg.open #warn .ic,#warn.open .ic{animation:wob 1.2s var(--ease) .3s infinite}
+.card .btns{margin-top:6px}.card .btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#warn h2{color:var(--bad)}
+.slides{display:flex;transition:transform .55s var(--sheet)}.sl{flex:0 0 100%;padding:0 4px}
+.demo{height:120px;display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:8px}
+.d1{display:grid;grid-template-columns:repeat(3,34px);gap:4px;place-content:center}.d1 i,.d1 b{height:34px;border-radius:8px;background:var(--line);display:grid;place-items:center}.d1 b{background:var(--blkc);color:#fff;animation:pop 1.8s var(--spring) infinite}
+.jd{width:70px;height:70px;border-radius:50%;border:2.5px solid var(--ink);position:relative}.jd u{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;background:var(--ink);animation:kn 2.2s var(--spring) infinite}.jd.r u{animation-name:kn2}
+@keyframes kn{0%,15%,100%{transform:none}35%,70%{transform:translate(18px,-8px)}}@keyframes kn2{0%,15%,100%{transform:none}35%,70%{transform:translate(0,-20px)}}
+.d3{position:relative}.ring{width:72px;height:72px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--rowc);animation:spin 2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.d3 span{font-size:15px;font-weight:800;color:var(--mut);letter-spacing:2px;animation:fade 2s var(--ease) infinite}
+.dots{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:width .4s var(--spring),background .3s}.dots i.on{width:22px;background:var(--blkc)}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="bar">
-    <div class="seg" id="modeSeg">
-      <button data-m="given">a) Input given numbers</button>
-      <button data-m="solve">b) Solving</button>
-    </div>
-    <div class="seg" id="inSeg">
-      <button data-i="joy">Joystick</button>
-      <button data-i="pad">1 to 9</button>
-    </div>
+  <div class="top">
+    <div class="seg" id="modeSeg"><button data-m="given">Given</button><button data-m="solve">Solving</button></div>
+    <button class="ib" id="bHint" aria-label="Hint">💡</button>
+    <button class="ib err" id="bErrs" aria-label="Errors">⚠ <b id="errn">0</b>/10</button>
+    <button class="ib" id="bSet" aria-label="Settings">⚙️</button>
   </div>
-  <label class="dimrow">Dim others<input type="range" id="dim" min="0" max="90" step="5"><b id="dimv"></b></label>
   <div class="hint" id="hint"></div>
   <div class="legend"><span class="r">Row</span><span class="c">Column</span><span class="b">3×3 block</span><em>Developer: new-game-9</em></div>
+  <div class="prog"><div><i id="pbar"></i></div><b id="pcnt">0/81</b></div>
 
   <div class="stage" id="stage">
     <div id="world">
@@ -121,6 +192,9 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
       <div class="blocks" id="blocks"></div>
     </div>
     <div id="miniwrap"><div id="mini"><i id="mv"></i></div><span id="zl"></span></div>
+    <div id="skel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="hcard"><div class="ht"><b id="htitle"></b><span id="htext"></span></div><button id="hplace">Place</button><button id="hx" aria-label="Close hint">✕</button><i class="cd"></i></div>
+    <div id="toast"><span id="tmsg"></span><button id="tact"></button></div>
     <div class="zc"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit to screen">⤢</button></div>
   </div>
 
@@ -135,14 +209,34 @@ button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
       <div class="side"><div id="joy" class="jy"><div class="g"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div id="knob" class="jk"></div></div><div class="pad-wrap" id="padWrap"></div><em>Number</em></div>
     </div>
   </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="setSheet" role="dialog" aria-label="Settings">
+    <div class="grab"></div><h3>Settings</h3>
+    <div class="row col"><label>Move joystick speed <b id="spdv"></b></label><input type="range" id="spd" min="1" max="5" step="1"><div class="track" id="ptrack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="row col"><label>Dim others <b id="dimv"></b></label><input type="range" id="dim" min="0" max="90" step="5"></div>
+    <div class="row"><span>Number input</span><div class="seg" id="inSeg"><button data-i="joy">Joystick</button><button data-i="pad">1 to 9</button></div></div>
+    <div class="row"><span>Haptic feedback</span><button class="sw" id="swH" aria-label="Haptics"><i></i></button></div>
+    <div class="row"><span>Reduce motion</span><button class="sw" id="swM" aria-label="Reduce motion"><i></i></button></div>
+    <div class="row btns"><button id="bTour">Show tutorial</button><button id="bErr0">Reset errors</button></div>
+  </div>
+  <div class="dlg" id="warn"><div class="card"><div class="ic">⚠️</div><h2>10 errors</h2><p>You have made 10 errors. Check the red cells, or ask for a hint.</p><div class="btns"><button id="wOk">Keep going</button><button class="pri" id="wHint">Hint</button></div></div></div>
+  <div class="dlg" id="onb"><div class="card">
+    <div class="slides" id="slides">
+      <div class="sl"><div class="demo d1"><i></i><i></i><i></i><i></i><b>7</b><i></i><i></i><i></i><i></i></div><h2 style="font-size:22px">Enter the givens</h2><p>Choose “Given”, tap a cell and add the printed numbers. Then switch to “Solving”.</p></div>
+      <div class="sl"><div class="demo"><div class="jd"><u></u></div><div class="jd r"><u></u></div></div><h2 style="font-size:22px">Two joysticks</h2><p>Left moves the cell. Right enters numbers. Too fast? Tune it in ⚙️ Settings.</p></div>
+      <div class="sl"><div class="demo d3"><div class="ring"></div><span>1 4 8</span></div><h2 style="font-size:22px">Rough notes</h2><p>Hold 2 seconds or tap 3 times to add small notes. 💡 gives a hint for 30 seconds.</p></div>
+    </div>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <div class="btns"><button id="oSkip">Skip</button><button class="pri" id="oNext">Next</button></div>
+  </div></div>
 </div>
 
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
 const KEY='sudokuHelper1';
-let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy',dim:.55,n:Array(81).fill(0)};
-let hist=[],sel=-1,note='';
+let S={v:Array(81).fill(0),g:Array(81).fill(false),mode:'given',inp:'joy',dim:.55,n:Array(81).fill(0),spd:2,haptic:true,rm:false,err:0,seen:false};
+let hist=[],sel=-1,note='',prevV=[],hs=null,ht=null,cache={};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v&&j.v.length===81)S=Object.assign(S,j)}catch(e){}
 if(!S.n||S.n.length!==81)S.n=Array(81).fill(0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -171,16 +265,16 @@ for(let d=1;d<=9;d++){const b=document.createElement('button');b.textContent=d;p
 
 /* ---------- actions ---------- */
 let roughOn=false;
-const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const buzz=(p=8)=>{if(S.haptic===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify([S.v,S.g,S.n]));if(hist.length>150)hist.shift()};
 const restore=p=>{const a=JSON.parse(p);S.v=a[0];S.g=a[1];S.n=a[2]||Array(81).fill(0)};
 const LOCK='That is a given number. Switch to “Input given numbers” to change it.';
-function flash(m){note=m;render();setTimeout(()=>{if(note===m){note='';render()}},2600)}
+function flash(m){toast(m)}
 function enter(d){
   if(sel<0){flash('Tap a cell first.');return false}
   if(S.mode==='solve'&&S.g[sel]){flash(LOCK);return false}
   if(S.v[sel]===d&&S.g[sel]===(S.mode==='given'))return false;
-  snap();S.v[sel]=d;S.g[sel]=S.mode==='given';S.n[sel]=0;save();note='';buzz();render();return true}
+  snap();S.v[sel]=d;S.g[sel]=S.mode==='given';S.n[sel]=0;save();note='';buzz();render();if(S.mode==='solve')checkErr(sel,d);return true}
 function rough(d){
   if(sel<0){flash('Tap a cell first.');return}
   if(S.mode==='given'){flash('Rough notes are for solving. Switch to “Solving”.');return}
@@ -189,7 +283,7 @@ function rough(d){
 function erase(){
   if(sel<0||(!S.v[sel]&&!S.n[sel]))return;
   if(S.mode==='solve'&&S.g[sel]){flash(LOCK);return}
-  snap();S.v[sel]=0;S.g[sel]=false;S.n[sel]=0;save();render()}
+  snap();S.v[sel]=0;S.g[sel]=false;S.n[sel]=0;save();render();toast('Cell cleared','Undo',undo)}
 let tp={k:'',n:0,t:0,s:-1,ch:false};
 function taps(k,d,need){
   const now=Date.now();
@@ -199,13 +293,13 @@ function taps(k,d,need){
   if(tp.n===need)tp.ch=enter(d);
   else if(tp.n===3){if(tp.ch){const p=hist.pop();if(p)restore(p)}tp.n=0;rough(d)}
 }
-$('#bUndo').onclick=()=>{const p=hist.pop();if(!p)return;restore(p);save();render()};
+const undo=()=>{const p=hist.pop();if(!p)return;restore(p);save();render();buzz(10)};$('#bUndo').onclick=undo;
 $('#bErase').onclick=erase;
 $('#bRough').onclick=()=>{roughOn=!roughOn;render()};
 $('#bClear').onclick=()=>{if(!S.v.some((x,i)=>x&&!S.g[i])&&!S.n.some(x=>x))return;if(!confirm('Remove everything you entered while solving (numbers and rough notes)? Given numbers stay.'))return;
-  snap();S.v=S.v.map((x,i)=>S.g[i]?x:0);S.n=Array(81).fill(0);save();render()};
+  snap();S.v=S.v.map((x,i)=>S.g[i]?x:0);S.n=Array(81).fill(0);save();render();toast('Cleared','Undo',undo)};
 $('#bReset').onclick=()=>{if(!confirm('Clear the whole puzzle, including given numbers?'))return;
-  snap();S.v=Array(81).fill(0);S.g=Array(81).fill(false);S.n=Array(81).fill(0);sel=-1;S.mode='given';save();render()};
+  snap();S.v=Array(81).fill(0);S.g=Array(81).fill(false);S.n=Array(81).fill(0);sel=-1;S.mode='given';S.err=0;clearHint();save();render();toast('Puzzle reset','Undo',undo)};
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();render()});
 document.querySelectorAll('#inSeg button').forEach(b=>b.onclick=()=>{S.inp=b.dataset.i;save();render()});
 document.addEventListener('keydown',e=>{
@@ -225,9 +319,9 @@ function mv(e){let dx=e.clientX-jc.x,dy=e.clientY-jc.y;const d=Math.hypot(dx,dy)
   cur=d>TH?MAP[ang(dx,dy)]:0;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
   knob.style.transform='translate('+dx+'px,'+dy+'px)';
   guide.forEach(s=>s.classList.toggle('hot',+s.textContent===cur))}
-function end(commit){if(!jc)return;jc=null;clearTimeout(jt);joy.classList.remove('rough');knob.style.transform='';guide.forEach(s=>s.classList.remove('hot'));
+function end(commit){if(!jc)return;jc=null;clearTimeout(jt);joy.classList.remove('rough','drag');knob.style.transform='';guide.forEach(s=>s.classList.remove('hot'));
   if(commit){if(held)rough(cur||5);else if(cur)roughOn?rough(cur):enter(cur);else taps('joy',5,2)}cur=0;held=false}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);held=false;
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);held=false;joy.classList.add('drag');
   const r=joy.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};mv(e);
   jt=setTimeout(()=>{held=true;joy.classList.add('rough');buzz()},2000)});
 joy.addEventListener('pointermove',e=>{if(jc)mv(e)});
@@ -240,14 +334,14 @@ const mj=$('#mjoy'),mk=$('#mknob'),mg=[...mj.querySelectorAll('.g span')];
 let mc=null,md=-1,mt=null;
 function step(k){const[dx,dy]=DV[k];
   if(sel<0)sel=40;else sel=Math.max(0,Math.min(8,R(sel)+dy))*9+Math.max(0,Math.min(8,C(sel)+dx));
-  note='';render();showSel();buzz()}
+  note='';render();showSel();buzz(5);trackMove()}
 function mmv(e){let dx=e.clientX-mc.x,dy=e.clientY-mc.y;const d=Math.hypot(dx,dy);
   const k=d>TH?ang(dx,dy):-1;if(d>MAXT){dx*=MAXT/d;dy*=MAXT/d}
   mk.style.transform='translate('+dx+'px,'+dy+'px)';
   if(k!==md){md=k;clearInterval(mt);mg.forEach((s,i)=>s.classList.toggle('hot',k>=0&&i===POS[k]));
-    if(k>=0){step(k);mt=setInterval(()=>step(k),190)}}}
-function mend(){mc=null;md=-1;clearInterval(mt);mk.style.transform='';mg.forEach(s=>s.classList.remove('hot'))}
-mj.addEventListener('pointerdown',e=>{e.preventDefault();mj.setPointerCapture(e.pointerId);
+    if(k>=0){step(k);mt=setInterval(()=>step(k),SPD[S.spd]||400)}}}
+function mend(){mj.classList.remove('drag');mc=null;md=-1;clearInterval(mt);mk.style.transform='';mg.forEach(s=>s.classList.remove('hot'))}
+mj.addEventListener('pointerdown',e=>{e.preventDefault();mj.setPointerCapture(e.pointerId);mj.classList.add('drag');
   const r=mj.getBoundingClientRect();mc={x:r.left+r.width/2,y:r.top+r.height/2};mmv(e)});
 mj.addEventListener('pointermove',e=>{if(mc)mmv(e)});
 mj.addEventListener('pointerup',mend);mj.addEventListener('pointercancel',mend);
@@ -310,6 +404,88 @@ $('#dim').oninput=e=>{S.dim=e.target.value/100;save();render()};
 try{new ResizeObserver(()=>{const was=Math.abs(V.s-fitS)<.01;measure();was?fit():applyV()}).observe(stage)}catch(e){}
 try{if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
 
+/* ---------- polish: settings, hint solver, errors, toasts ---------- */
+const SPD=[0,600,400,280,190,120],SPDN=['','Very slow','Slow','Normal','Fast','Very fast'];
+const pc=m=>{let c=0;while(m){m&=m-1;c++}return c};
+let tt=null;
+function toast(m,a,fn){const t=$('#toast');$('#tmsg').textContent=m;const b=$('#tact');b.style.display=a?'':'none';b.textContent=a||'';
+  b.onclick=()=>{hideToast();fn&&fn()};t.classList.add('show');clearTimeout(tt);tt=setTimeout(hideToast,a?5000:2800)}
+function hideToast(){$('#toast').classList.remove('show')}
+function solve(g){const a=g.slice(),r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0);let n=0,sol=null;
+  for(let i=0;i<81;i++)if(a[i]){const m=1<<(a[i]-1);if(r[R(i)]&m||c[C(i)]&m||b[B(i)]&m)return{n:0};r[R(i)]|=m;c[C(i)]|=m;b[B(i)]|=m}
+  (function rec(){let bi=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!a[i]){const m=~(r[R(i)]|c[C(i)]|b[B(i)])&511,k=pc(m);if(k<bc){bc=k;bi=i;bm=m;if(!k)return}}
+    if(bi<0){n++;if(!sol)sol=a.slice();return}
+    for(let d=1;d<=9&&n<2;d++)if(bm>>(d-1)&1){const m=1<<(d-1);a[bi]=d;r[R(bi)]|=m;c[C(bi)]|=m;b[B(bi)]|=m;rec();a[bi]=0;r[R(bi)]&=~m;c[C(bi)]&=~m;b[B(bi)]&=~m}})();
+  return{n,sol}}
+function getSol(){const gv=S.v.map((x,i)=>S.g[i]?x:0),k=gv.join('');if(cache.k!==k)cache={k,res:solve(gv),any:gv.some(Boolean)};return cache}
+function masks(v){const r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0);for(let i=0;i<81;i++)if(v[i]){const m=1<<(v[i]-1);r[R(i)]|=m;c[C(i)]|=m;b[B(i)]|=m}return{r,c,b}}
+const dupOf=(v,i)=>v.some((x,j)=>j!==i&&x===v[i]&&(R(j)===R(i)||C(j)===C(i)||B(j)===B(i)));
+function showHint(i,d,title,text){hs={i,d};sel=i;$('#htitle').textContent=title;$('#htext').textContent=text;$('#hplace').style.display=d?'':'none';
+  const c=$('#hcard');c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(ht);ht=setTimeout(hideHint,30000);render();showSel();buzz(12)}
+function clearHint(){hs=null;clearTimeout(ht);$('#hcard').classList.remove('show')}
+function hideHint(){clearHint();render()}
+function giveHint(){
+  const G=getSol();
+  if(!G.any){toast('Enter the given numbers first, then ask for a hint.');return}
+  if(!G.res.n){toast('These given numbers have no solution. Check them.');buzz([30,40,30]);return}
+  const v=S.v,sol=G.res.sol,uniq=G.res.n===1;
+  for(let i=0;i<81;i++)if(v[i]&&!S.g[i]&&(dupOf(v,i)||(uniq&&v[i]!==sol[i]))){showHint(i,0,'Check this number','It does not fit the solution. Try erasing it.');return}
+  const empty=[];for(let i=0;i<81;i++)if(!v[i])empty.push(i);
+  if(!empty.length){toast('The board is full. Nice work!');return}
+  const mk=masks(v),cand=i=>~(mk.r[R(i)]|mk.c[C(i)]|mk.b[B(i)])&511;
+  for(const i of empty){const m=cand(i);if(pc(m)===1){showHint(i,Math.log2(m)+1,'Naked single','Only one number fits here. The others are already in its row, column or block.');return}}
+  for(let k=0;k<9;k++){const u=[['row '+(k+1),j=>k*9+j],['column '+(k+1),j=>j*9+k],['block '+(k+1),j=>(Math.floor(k/3)*3+Math.floor(j/3))*9+(k%3)*3+j%3]];
+    for(const[nm,f]of u){const cs=[...Array(9)].map((_,j)=>f(j));
+      for(let d=1;d<=9;d++){if(cs.some(i=>v[i]===d))continue;const at=cs.filter(i=>!v[i]&&cand(i)>>(d-1)&1);
+        if(at.length===1){showHint(at[0],d,'Hidden single','In '+nm+', '+d+' can only go in this cell.');return}}}}
+  let best=empty[0],bc=10;for(const i of empty){const c=pc(cand(i));if(c<bc){bc=c;best=i}}
+  showHint(best,sol[best],'Solver hint','The solver worked it out: try '+sol[best]+' here.')}
+$('#bHint').onclick=giveHint;$('#hx').onclick=hideHint;
+$('#hplace').onclick=()=>{if(!hs)return;const{i,d}=hs;snap();S.v[i]=d;S.g[i]=false;S.n[i]=0;save();clearHint();sel=i;render();buzz(15)};
+function checkErr(i,d){let bad=dupOf(S.v,i);const G=getSol();if(!bad&&G.any&&G.res.n===1&&G.res.sol[i]!==d)bad=true;if(!bad)return;
+  S.err++;save();buzz([30,40,30]);render();const e=cells[i];e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),450);
+  if(S.err===10)setTimeout(()=>{buzz([60,40,60,40,60]);$('#warn').classList.add('open')},380);
+  else if(S.err===5)toast('5 errors so far. Need a hand?','Hint',giveHint)}
+$('#wOk').onclick=()=>$('#warn').classList.remove('open');
+$('#wHint').onclick=()=>{$('#warn').classList.remove('open');setTimeout(giveHint,300)};
+const resetErr=()=>{S.err=0;save();render();toast('Error count reset')};
+$('#bErrs').onclick=()=>S.err?toast(S.err+' of 10 errors','Reset',resetErr):toast('No errors yet. Keep it up!');
+$('#bErr0').onclick=resetErr;
+let pv=null;
+function runPreview(){clearInterval(pv);let k=0;const t=[...$('#ptrack').children];pv=setInterval(()=>{t.forEach((x,i)=>x.classList.toggle('a',i===k));k=(k+1)%9},SPD[S.spd])}
+function openSet(){$('#scrim').classList.add('open');$('#setSheet').classList.add('open');runPreview();buzz(6)}
+function closeSet(){$('#scrim').classList.remove('open');$('#setSheet').classList.remove('open');clearInterval(pv)}
+$('#bSet').onclick=openSet;$('#scrim').onclick=closeSet;
+$('#spd').oninput=e=>{S.spd=+e.target.value;save();extra();runPreview();buzz(4)};
+$('#swH').onclick=()=>{S.haptic=!S.haptic;save();extra();buzz(12)};
+$('#swM').onclick=()=>{S.rm=!S.rm;save();extra()};
+(()=>{const sh=$('#setSheet');let y0=null,dy=0;
+  sh.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab'))return;y0=e.clientY;dy=0;sh.style.transition='none';sh.setPointerCapture(e.pointerId)});
+  sh.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform='translate(-50%,'+dy+'px)'});
+  const up=()=>{if(y0===null)return;y0=null;sh.style.transition='';sh.style.transform='';if(dy>90)closeSet()};
+  sh.addEventListener('pointerup',up);sh.addEventListener('pointercancel',up)})();
+let oi=0;
+function oGo(i){oi=i;$('#slides').style.transform='translateX('+(-i*100)+'%)';[...$('#dots').children].forEach((d,k)=>d.classList.toggle('on',k===i));$('#oNext').textContent=i===2?'Start':'Next'}
+function oEnd(){S.seen=true;save();$('#onb').classList.remove('open')}
+$('#oNext').onclick=()=>oi<2?oGo(oi+1):oEnd();$('#oSkip').onclick=oEnd;
+$('#bTour').onclick=()=>{closeSet();oGo(0);setTimeout(()=>$('#onb').classList.add('open'),300)};
+let mvT=[],sugg=false;
+function trackMove(){const n=Date.now();mvT=mvT.filter(t=>n-t<1500);mvT.push(n);
+  if(mvT.length>=7&&!sugg&&S.spd>=3){sugg=true;toast('Moving too fast? Slow the joystick down.','Settings',openSet)}}
+function extra(){
+  document.documentElement.classList.toggle('rm',!!S.rm);
+  $('#modeSeg').style.setProperty('--p',(S.mode==='solve'?100:0)+'%');$('#inSeg').style.setProperty('--p',(S.inp==='pad'?100:0)+'%');
+  const f=S.v.filter(Boolean).length;$('#pbar').style.width=(f/81*100)+'%';$('#pcnt').textContent=f+'/81';
+  $('#errn').textContent=S.err;$('#bErrs').classList.toggle('some',S.err>0);$('#bErrs').classList.toggle('hot',S.err>=10);
+  $('#spd').value=S.spd;$('#spdv').textContent=SPDN[S.spd];
+  $('#swH').classList.toggle('on',S.haptic!==false);$('#swM').classList.toggle('on',!!S.rm);
+  if(hs&&S.v[hs.i])clearHint();
+  cells.forEach((e,i)=>{if(S.v[i]&&prevV[i]!==S.v[i])e.classList.add('pop')});prevV=S.v.slice();
+  if(hs){const e=cells[hs.i];e.classList.add('hint');if(!hs.d)e.classList.add('hintbad');e.dataset.h=hs.d||''}
+  if(!f&&sel<0)cells[40].classList.add('nudge');
+}
+
 /* ---------- render ---------- */
 function render(){
   const v=S.v,rs=[],cs=[],bs=[];
@@ -331,14 +507,14 @@ function render(){
   mark(rowH,rs,sr);mark(colH,cs,sc);mark(blkH,bs,sb);
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   document.querySelectorAll('#inSeg button').forEach(b=>b.classList.toggle('on',b.dataset.i===S.inp));
-  $('#panel').className='panel '+S.inp;$('#bRough').classList.toggle('on',roughOn);
+  $('#panel').className='panel '+S.inp;$('#bRough').classList.toggle('on',roughOn);extra();
   $('#dim').value=Math.round(S.dim*100);$('#dimv').textContent=Math.round(S.dim*100)+'%';
   $('#hint').textContent=S.mode==='given'
     ?'Step 1: tap a cell, enter the given numbers.'
     :'Step 2: solve. Hold 2s or tap 3× = rough note.';
   let t;
   if(note)t=note;
-  else if(sel<0)t='Tap a cell to see which numbers are still open for it.';
+  else if(sel<0)t=S.v.some(Boolean)?'Tap a cell to see which numbers are still open for it.':'<span class="bob">👆</span> Board is empty. Tap the glowing cell to start.';
   else{
     const where='Row <b>'+(sr+1)+'</b> · Column <b>'+(sc+1)+'</b> · Block <b>'+(sb+1)+'</b>';
     if(sv)t=where;
@@ -347,8 +523,11 @@ function render(){
   }
   $('#info').innerHTML=t;
 }
-render();
+prevV=S.v.slice();render();
 fit();addEventListener('load',fit);
+cells.forEach((e,i)=>e.style.setProperty('--d',i));board.classList.add('intro');
+setTimeout(()=>$('#skel').classList.add('gone'),700);setTimeout(()=>board.classList.remove('intro'),2400);
+if(!S.seen){oGo(0);setTimeout(()=>$('#onb').classList.add('open'),1000)}
 })();
 </script>
 </body>
