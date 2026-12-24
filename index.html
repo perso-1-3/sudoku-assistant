@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blkc);outline-offset:1px}
 .stage{position:relative;flex:1;min-height:180px;overflow:hidden;touch-action:none;border-radius:12px;border:1.5px dashed var(--line)}
 #world{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;display:flex;flex-direction:column;padding:6px 6px 8px}
-.zc{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
+.zc{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:row;gap:6px}
 .zc button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-weight:800;font-size:16px;opacity:.9}
 #miniwrap{position:absolute;right:6px;top:6px;display:none;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;font-size:11px;font-weight:700;color:var(--mut)}
 #mini{position:relative;border:1.5px solid var(--ink);background:var(--cell);border-radius:4px;opacity:.92}
@@ -136,12 +136,13 @@ button:active{transform:scale(.94)}
 #skel i{border-radius:14px;background:linear-gradient(100deg,var(--line) 30%,var(--cell) 50%,var(--line) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{to{background-position:-300% 0}}
 #hcard{position:absolute;z-index:4;top:6px;left:6px;right:6px;padding:9px 10px 11px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;overflow:hidden;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translateY(-16px) scale(.96);transition:transform .5s var(--spring),opacity .3s,visibility 0s .5s}
+#hcard.bot{top:auto;bottom:6px;transform:translateY(16px) scale(.96)}
 #hcard.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 #hcard .ht{flex:1;font-size:12.5px;line-height:1.3}#hcard b{display:block;font-size:13.5px;color:var(--rowc)}
 #hcard button{border:0;border-radius:9px;padding:7px 10px;font-weight:800;font-size:12px;background:var(--rowc);color:#fff}#hcard #hx{background:#fff2;color:inherit;padding:7px 9px}
 .cd{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--rowc);transform-origin:left}
 #hcard.show .cd{animation:cd 30s linear forwards}@keyframes cd{to{transform:scaleX(0)}}
-#toast{position:absolute;z-index:6;left:50%;bottom:8px;max-width:calc(100% - 100px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translate(-50%,24px) scale(.94);transition:transform .5s var(--spring),opacity .3s,visibility 0s .5s}
+#toast{position:absolute;z-index:6;left:50%;bottom:50px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translate(-50%,24px) scale(.94);transition:transform .5s var(--spring),opacity .3s,visibility 0s .5s}
 #toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 #toast button{border:0;background:none;color:var(--rowc);font-weight:800;font-size:13px;padding:0}
 .scrim{position:fixed;inset:0;z-index:20;background:#0007;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}.scrim.open{opacity:1;visibility:visible;transition-delay:0s}
@@ -149,9 +150,9 @@ button:active{transform:scale(.94)}
 .sheet.open{visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 .grab{height:26px;display:grid;place-items:center;touch-action:none;cursor:grab}.grab::before{content:"";width:40px;height:5px;border-radius:9px;background:var(--line)}
 .sheet h3{margin:0 0 10px;font-size:20px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
-.row.col{flex-direction:column;align-items:stretch;gap:8px}.row label{display:flex;justify-content:space-between}.row b{color:var(--blkc)}
-.row input[type=range]{width:100%;accent-color:var(--blkc);height:28px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.srow.scol{flex-direction:column;align-items:stretch;gap:8px}.srow label{display:flex;justify-content:space-between}.srow b{color:var(--blkc)}
+.srow input[type=range]{width:100%;accent-color:var(--blkc);height:28px}
 .sw{width:52px;height:32px;border:0;border-radius:99px;background:var(--line);position:relative;flex:none}
 .sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0004;transition:transform .4s var(--spring)}
 .sw.on{background:var(--colc)}.sw.on i{transform:translateX(20px)}.sw:active i{width:32px}
@@ -212,12 +213,12 @@ button:active{transform:scale(.94)}
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="setSheet" role="dialog" aria-label="Settings">
     <div class="grab"></div><h3>Settings</h3>
-    <div class="row col"><label>Move joystick speed <b id="spdv"></b></label><input type="range" id="spd" min="1" max="5" step="1"><div class="track" id="ptrack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="row col"><label>Dim others <b id="dimv"></b></label><input type="range" id="dim" min="0" max="90" step="5"></div>
-    <div class="row"><span>Number input</span><div class="seg" id="inSeg"><button data-i="joy">Joystick</button><button data-i="pad">1 to 9</button></div></div>
-    <div class="row"><span>Haptic feedback</span><button class="sw" id="swH" aria-label="Haptics"><i></i></button></div>
-    <div class="row"><span>Reduce motion</span><button class="sw" id="swM" aria-label="Reduce motion"><i></i></button></div>
-    <div class="row btns"><button id="bTour">Show tutorial</button><button id="bErr0">Reset errors</button></div>
+    <div class="srow scol"><label>Move joystick speed <b id="spdv"></b></label><input type="range" id="spd" min="1" max="5" step="1"><div class="track" id="ptrack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="srow scol"><label>Dim others <b id="dimv"></b></label><input type="range" id="dim" min="0" max="90" step="5"></div>
+    <div class="srow"><span>Number input</span><div class="seg" id="inSeg"><button data-i="joy">Joystick</button><button data-i="pad">1 to 9</button></div></div>
+    <div class="srow"><span>Haptic feedback</span><button class="sw" id="swH" aria-label="Haptics"><i></i></button></div>
+    <div class="srow"><span>Reduce motion</span><button class="sw" id="swM" aria-label="Reduce motion"><i></i></button></div>
+    <div class="srow btns"><button id="bTour">Show tutorial</button><button id="bErr0">Reset errors</button></div>
   </div>
   <div class="dlg" id="warn"><div class="card"><div class="ic">⚠️</div><h2>10 errors</h2><p>You have made 10 errors. Check the red cells, or ask for a hint.</p><div class="btns"><button id="wOk">Keep going</button><button class="pri" id="wHint">Hint</button></div></div></div>
   <div class="dlg" id="onb"><div class="card">
@@ -353,12 +354,13 @@ function showSel(){if(sel<0)return;const a=cells[sel].getBoundingClientRect(),b=
 /* ---------- zoom, pan, mini-map ---------- */
 const stage=$('#stage'),world=$('#world');
 let V={s:1,x:0,y:0},fitS=1,ww=1,wh=1,sw=1,sh=1;
-function measure(){ww=world.offsetWidth;wh=world.offsetHeight;sw=stage.clientWidth;sh=stage.clientHeight;fitS=Math.min(sw/ww,sh/wh)}
+const RES=44;
+function measure(){ww=world.offsetWidth;wh=world.offsetHeight;sw=stage.clientWidth;sh=stage.clientHeight;fitS=Math.min(sw/ww,(sh-RES)/wh)}
 function applyV(){
   V.s=Math.min(fitS*5,Math.max(fitS*.5,V.s));
   const w=ww*V.s,h=wh*V.s,m=40;
   V.x=w<=sw?(sw-w)/2:Math.min(m,Math.max(sw-w-m,V.x));
-  V.y=h<=sh?(sh-h)/2:Math.min(m,Math.max(sh-h-m,V.y));
+  V.y=h<=sh-RES?(sh-RES-h)/2:Math.min(m,Math.max(sh-h-m,V.y));
   world.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
   const z=V.s>fitS*1.05;$('#miniwrap').style.display=z?'flex':'none';
   if(z){const mw=70,mn=$('#mini');mn.style.width=mw+'px';mn.style.height=(mw*wh/ww)+'px';
@@ -366,7 +368,7 @@ function applyV(){
     mv.style.left=l*100+'%';mv.style.top=t*100+'%';mv.style.width=(r-l)*100+'%';mv.style.height=(b-t)*100+'%';
     $('#zl').textContent=Math.round(V.s/fitS*100)+'%'}
 }
-function fit(){measure();V.s=fitS;V.x=(sw-ww*fitS)/2;V.y=(sh-wh*fitS)/2;applyV()}
+function fit(){measure();V.s=fitS;V.x=(sw-ww*fitS)/2;V.y=(sh-RES-wh*fitS)/2;applyV()}
 function zoomAt(px,py,f){const ns=Math.min(fitS*5,Math.max(fitS*.5,V.s*f));f=ns/V.s;V.x=px-(px-V.x)*f;V.y=py-(py-V.y)*f;V.s=ns;applyV()}
 const P=new Map();let G=null,suppress=false,lastUp={t:0,x:0,y:0};
 const sp=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -421,8 +423,8 @@ function solve(g){const a=g.slice(),r=Array(9).fill(0),c=Array(9).fill(0),b=Arra
 function getSol(){const gv=S.v.map((x,i)=>S.g[i]?x:0),k=gv.join('');if(cache.k!==k)cache={k,res:solve(gv),any:gv.some(Boolean)};return cache}
 function masks(v){const r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0);for(let i=0;i<81;i++)if(v[i]){const m=1<<(v[i]-1);r[R(i)]|=m;c[C(i)]|=m;b[B(i)]|=m}return{r,c,b}}
 const dupOf=(v,i)=>v.some((x,j)=>j!==i&&x===v[i]&&(R(j)===R(i)||C(j)===C(i)||B(j)===B(i)));
-function showHint(i,d,title,text){hs={i,d};sel=i;$('#htitle').textContent=title;$('#htext').textContent=text;$('#hplace').style.display=d?'':'none';
-  const c=$('#hcard');c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(ht);ht=setTimeout(hideHint,30000);render();showSel();buzz(12)}
+function showHint(i,d,title,text){hs={i,d,v:S.v[i]};sel=i;$('#htitle').textContent=title;$('#htext').textContent=text;$('#hplace').style.display=d?'':'none';
+  const c=$('#hcard');c.classList.toggle('bot',R(i)<5);c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(ht);ht=setTimeout(hideHint,30000);render();showSel();buzz(12)}
 function clearHint(){hs=null;clearTimeout(ht);$('#hcard').classList.remove('show')}
 function hideHint(){clearHint();render()}
 function giveHint(){
@@ -480,7 +482,7 @@ function extra(){
   $('#errn').textContent=S.err;$('#bErrs').classList.toggle('some',S.err>0);$('#bErrs').classList.toggle('hot',S.err>=10);
   $('#spd').value=S.spd;$('#spdv').textContent=SPDN[S.spd];
   $('#swH').classList.toggle('on',S.haptic!==false);$('#swM').classList.toggle('on',!!S.rm);
-  if(hs&&S.v[hs.i])clearHint();
+  if(hs&&S.v[hs.i]!==hs.v)clearHint();
   cells.forEach((e,i)=>{if(S.v[i]&&prevV[i]!==S.v[i])e.classList.add('pop')});prevV=S.v.slice();
   if(hs){const e=cells[hs.i];e.classList.add('hint');if(!hs.d)e.classList.add('hintbad');e.dataset.h=hs.d||''}
   if(!f&&sel<0)cells[40].classList.add('nudge');
